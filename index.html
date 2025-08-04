@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Barang & Gram</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Global Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        html, body {
+            height: 100%; /* Ensure html and body take full height */
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh; /* Ensure body is at least full viewport height */
+            padding: 15px; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align items to start for better scrollability on small screens */
+            overflow-y: auto; /* Allow vertical scrolling if content overflows */
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 950px; 
+            overflow: hidden; /* Keep internal overflow hidden */
+            margin: 10px auto; 
+            display: flex; /* Use flex for internal layout of container */
+            flex-direction: column; /* Stack header, tabs, and app-body */
+        }
+        
+        /* Header Styling */
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px; 
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 1.8rem; 
+            margin-bottom: 8px;
+        }
+        
+        header p {
+            opacity: 0.8;
+            font-size: 0.95rem; 
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            background-color: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-navigation button {
+            flex: 1;
+            padding: 15px 10px;
+            border: none;
+            background-color: transparent;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-navigation button.active {
+            color: #2c3e50;
+            background-color: white;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .tab-navigation button:hover:not(.active) {
+            background-color: #e0e0e0;
+        }
+        
+        /* App Body Layout */
+        .app-body {
+            display: flex;
+            flex-direction: column; /* Default: column for mobile */
+            flex-grow: 1; /* Allow app-body to grow and take available space */
+        }
+        
+        .input-section {
+            flex: 1;
+            padding: 20px; 
+            border-bottom: 1px solid #eee; 
+            background: #f9f9f9;
+        }
+        
+        .result-section {
+            flex: 1;
+            padding: 20px; 
+            background: white;
+            overflow-x: auto; /* Memungkinkan tabel di dalamnya discroll horizontal */
+            -webkit-overflow-scrolling: touch; /* Improved scrolling on iOS */
+        }
+
+        .transactions-section {
+            flex-basis: 100%; 
+            padding: 20px; 
+            background: #f0f8ff; 
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        /* Form Group Styles */
+        .form-group {
+            margin-bottom: 15px; 
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem; 
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px; 
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px; 
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+        
+        /* Button Styles */
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px; 
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px; 
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%; 
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        button.delete {
+            background: #e74c3c;
+        }
+        
+        button.delete:hover {
+            background: #c0392b;
+        }
+        
+        button.edit {
+            background: #f39c12;
+        }
+        
+        button.edit:hover {
+            background: #d35400;
+        }
+        
+        button.whatsapp {
+            background: #25D366;
+        }
+        
+        button.whatsapp:hover {
+            background: #128C7E;
+        }
+
+        button.pending {
+            background: #9b59b6; 
+        }
+
+        button.pending:hover {
+            background: #8e44ad;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-direction: column; 
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .buttons button {
+            flex: 1 1 100%; 
+        }
+
+        .input-section > button {
+            margin-top: 10px; 
+        }
+        
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            min-width: 580px; /* Ensure horizontal scroll on small screens */
+            font-size: 14px; 
+        }
+        
+        th, td {
+            padding: 10px; 
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap; 
+        }
+        
+        th:nth-child(1), td:nth-child(1) { white-space: normal; width: 30%; } 
+        th:nth-child(2), td:nth-child(2) { width: 15%; } 
+        th:nth-child(3), td:nth-child(3) { width: 20%; } 
+        th:nth-child(4), td:nth-child(4) { width: 20%; } 
+        th:nth-child(5), td:nth-child(5) { 
+            width: 15%; 
+            min-width: 90px; 
+            text-align: center; 
+            white-space: nowrap; 
+        } 
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .total-row {
+            font-weight: 700;
+            background-color: #e3f2fd;
+            font-size: 1.05rem; 
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 6px; 
+            justify-content: center;
+            align-items: center;
+            flex-wrap: nowrap; 
+        }
+        
+        .action-button {
+            width: 32px; 
+            height: 32px; 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem; 
+            flex-shrink: 0; 
+        }
+        
+        .edit-button {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .edit-button:hover {
+            background: #d35400;
+            transform: scale(1.1);
+        }
+        
+        .delete-button {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .delete-button:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+        
+        /* Summary Section Styles */
+        .summary {
+            background: #e3f2fd;
+            border-radius: 8px;
+            padding: 15px; 
+            margin-top: 20px;
+            margin-bottom: 20px; 
+        }
+        
+        .summary h3 {
+            margin-bottom: 12px;
+            color: #2c3e50;
+            border-bottom: 1px solid #90caf9;
+            padding-bottom: 8px;
+            font-size: 1.1rem; 
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem; 
+            flex-wrap: wrap; 
+            gap: 2px; 
+        }
+        
+        .summary-value {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: left; 
+            flex-basis: 100%; 
+            word-break: break-all; 
+            white-space: normal; 
+        }
+
+        .summary-item span:first-child { 
+            flex-basis: auto; 
+            margin-bottom: 5px; 
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 0; 
+            color: #7f8c8d;
+            font-size: 0.95rem; 
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem; 
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+
+        /* Pending Transactions Section */
+        .transaction-list {
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .transaction-item {
+            background: white;
+            padding: 12px; 
+            margin-bottom: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .transaction-item div {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem; 
+            flex-wrap: wrap; 
+        }
+
+        .transaction-item .transaction-name {
+            font-weight: bold;
+            color: #34495e;
+            font-size: 1rem; 
+            flex-basis: 100%; 
+            margin-bottom: 3px;
+        }
+
+        .transaction-item .transaction-total {
+            font-weight: bold;
+            color: #27ae60; 
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 8px;
+            flex-wrap: wrap; 
+        }
+
+        .transaction-actions button {
+            flex: 1 1 45%; 
+            max-width: 150px; 
+        }
+        
+        /* Desktop View (min-width: 769px) */
+        @media (min-width: 769px) {
+            .app-body {
+                flex-direction: row; 
+                flex-wrap: wrap; 
+                min-height: 500px; /* Ensure enough height for side-by-side content */
+            }
+            
+            .input-section {
+                flex: 0 0 35%; /* Fixed width for input section */
+                padding: 30px;
+                border-right: 1px solid #eee;
+                border-bottom: none; 
+            }
+            
+            .result-section {
+                flex: 0 0 65%; /* Fixed width for result section */
+                padding: 30px;
+            }
+
+            .transactions-section {
+                flex-basis: 100%; /* Tetap full width di bawah */
+                padding: 30px;
+            }
+            
+            .form-group {
+                margin-bottom: 20px;
+            }
+            
+            .form-group label {
+                margin-bottom: 8px;
+                font-size: 1rem;
+            }
+            
+            .form-group input {
+                padding: 12px 15px;
+                font-size: 16px;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 16px;
+                width: auto; 
+            }
+
+            .buttons {
+                flex-direction: row; 
+                gap: 12px;
+            }
+            .buttons button {
+                flex: 1; 
+                min-width: unset; 
+            }
+
+            .input-section > button {
+                width: 100%; 
+            }
+            
+            table {
+                font-size: 1rem; 
+                min-width: unset; /* Hilangkan min-width di desktop agar fluid */
+            }
+            
+            th, td {
+                padding: 12px 15px;
+            }
+
+            th:nth-child(5), td:nth-child(5) { 
+                min-width: 120px; 
+            }
+
+            .action-button {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+            }
+
+            .summary {
+                padding: 20px;
+            }
+            .summary h3 {
+                font-size: 1.2rem;
+            }
+            .summary-item {
+                font-size: 1.1rem;
+                flex-wrap: nowrap; 
+            }
+            .summary-value {
+                text-align: right; 
+                flex-basis: auto; 
+            }
+            .summary-item span:first-child { 
+                margin-bottom: 0; 
+            }
+
+            .empty-state {
+                padding: 40px 0;
+                font-size: 1rem;
+            }
+            .empty-state i {
+                font-size: 3rem;
+            }
+
+            .transaction-actions button {
+                flex: 0 1 auto; 
+                max-width: unset;
+            }
+        }
+        
+        /* Input number styling */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        
+        .edit-mode {
+            background-color: #fffde7;
+            border: 2px solid #ffd600;
+        }
+        
+        .edit-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .edit-buttons button {
+            flex: 1; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Kalkulator Barang & Gram</h1>
+            <p>Hitung, Simpan, dan Bagikan Daftar Anda</p>
+        </header>
+
+        <div class="tab-navigation">
+            <button id="tabBarang" class="active"><i class="fas fa-box"></i> Barang</button>
+            <button id="tabGram"><i class="fas fa-gem"></i> Gram (Emas)</button>
+        </div>
+        
+        <div class="app-body">
+            <div class="input-section">
+                <h2 id="inputSectionTitle"><i class="fas fa-plus-circle"></i> Tambah Barang</h2>
+                <div class="form-group">
+                    <label for="itemName">Nama Item</label>
+                    <input type="text" id="itemName" placeholder="Masukkan nama item">
+                </div>
+                
+                <div class="form-group">
+                    <label id="quantityLabel" for="itemQuantity">Jumlah (Quantity)</label>
+                    <input type="number" id="itemQuantity" placeholder="Masukkan jumlah" min="0" value="1" step="any">
+                </div>
+                
+                <div class="form-group">
+                    <label id="priceLabel" for="itemPrice">Harga Satuan (Rp)</label>
+                    <input type="number" id="itemPrice" placeholder="Masukkan harga satuan" min="0" step="0.01">
+                </div>
+                
+                <div class="buttons">
+                    <button id="addItemBtn">
+                        <i class="fas fa-plus"></i> Tambah Item
+                    </button>
+                    <button id="resetBtn" class="delete">
+                        <i class="fas fa-trash"></i> Reset Semua
+                    </button>
+                </div>
+                
+                <div id="editModeContainer" style="display: none;">
+                    <div class="edit-buttons">
+                        <button id="updateItemBtn" class="edit">
+                            <i class="fas fa-save"></i> Update Item
+                        </button>
+                        <button id="cancelEditBtn" class="delete">
+                            <i class="fas fa-times"></i> Batal Edit
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="summary">
+                    <h3><i class="fas fa-file-invoice-dollar"></i> Ringkasan Saat Ini</h3>
+                    <div class="summary-item">
+                        <span id="summaryTotalItemsLabel">Total Item:</span>
+                        <span id="totalItems" class="summary-value">0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Harga:</span>
+                        <span id="totalPrice" class="summary-value">Rp 0</span>
+                    </div>
+                </div>
+                
+                <button id="savePendingBtn" class="pending">
+                    <i class="fas fa-clock"></i> Simpan Transaksi Pending
+                </button>
+
+                <button id="shareBtn" class="whatsapp">
+                    <i class="fab fa-whatsapp"></i> Bagikan Via WhatsApp
+                </button>
+            </div>
+            
+            <div class="result-section">
+                <h2 id="resultSectionTitle"><i class="fas fa-list"></i> Daftar Barang</h2>
+                <div id="itemsTableContainer">
+                    <table id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th>Nama Item</th>
+                                <th id="tableQuantityHeader">Jumlah</th>
+                                <th id="tablePriceHeader">Harga Satuan</th>
+                                <th>Total</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            </tbody>
+                    </table>
+                    <div id="emptyState" class="empty-state">
+                        <i class="fas fa-box-open"></i>
+                        <h3>Belum ada item</h3>
+                        <p>Tambahkan item menggunakan form di samping</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="transactions-section">
+                <h2><i class="fas fa-history"></i> Transaksi Pending</h2>
+                <div id="pendingTransactionsList" class="transaction-list">
+                    <div id="emptyPendingState" class="empty-state">
+                        <i class="fas fa-hourglass-half"></i>
+                        <h3>Belum ada transaksi pending</h3>
+                        <p>Simpan daftar item sebagai transaksi pending</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const tabBarang = document.getElementById('tabBarang');
+        const tabGram = document.getElementById('tabGram');
+        const inputSectionTitle = document.getElementById('inputSectionTitle');
+        const quantityLabel = document.getElementById('quantityLabel');
+        const priceLabel = document.getElementById('priceLabel');
+        const tableQuantityHeader = document.getElementById('tableQuantityHeader');
+        const tablePriceHeader = document.getElementById('tablePriceHeader');
+        const resultSectionTitle = document.getElementById('resultSectionTitle');
+        const summaryTotalItemsLabel = document.getElementById('summaryTotalItemsLabel');
+
+        const itemNameInput = document.getElementById('itemName');
+        const itemQuantityInput = document.getElementById('itemQuantity');
+        const itemPriceInput = document.getElementById('itemPrice');
+        const addItemBtn = document.getElementById('addItemBtn');
+        const updateItemBtn = document.getElementById('updateItemBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const savePendingBtn = document.getElementById('savePendingBtn'); 
+        const itemsTableBody = document.getElementById('itemsTableBody');
+        const totalItemsEl = document.getElementById('totalItems');
+        const totalPriceEl = document.getElementById('totalPrice');
+        const emptyState = document.getElementById('emptyState');
+        const editModeContainer = document.getElementById('editModeContainer');
+        const inputSection = document.querySelector('.input-section');
+        const pendingTransactionsList = document.getElementById('pendingTransactionsList'); 
+        const emptyPendingState = document.getElementById('emptyPendingState'); 
+        
+        // Data structures
+        // Safely parse localStorage, default to empty array if parsing fails
+        let items = [];
+        try {
+            items = JSON.parse(localStorage.getItem('items_barang')) || [];
+        } catch (e) {
+            console.error("Error parsing items_barang from localStorage:", e);
+            items = []; // Reset to empty if corrupted
+        }
+
+        let grams = [];
+        try {
+            grams = JSON.parse(localStorage.getItem('items_gram')) || [];
+        } catch (e) {
+            console.error("Error parsing items_gram from localStorage:", e);
+            grams = []; // Reset to empty if corrupted
+        }
+
+        let pendingTransactions = [];
+        try {
+            pendingTransactions = JSON.parse(localStorage.getItem('pendingTransactions')) || []; 
+        } catch (e) {
+            console.error("Error parsing pendingTransactions from localStorage:", e);
+            pendingTransactions = []; // Reset to empty if corrupted
+        }
+        
+        let editingItemId = null;
+        let currentMode = localStorage.getItem('currentMode') || 'barang'; // 'barang' or 'gram'
+        
+        // Initialize the app
+        function init() {
+            switchMode(currentMode); // Render initial view based on mode
+
+            // Event listeners for tabs
+            tabBarang.addEventListener('click', () => switchMode('barang'));
+            tabGram.addEventListener('click', () => switchMode('gram'));
+            
+            // Event listeners for form actions
+            addItemBtn.addEventListener('click', addItem);
+            updateItemBtn.addEventListener('click', updateItem);
+            cancelEditBtn.addEventListener('click', cancelEdit);
+            resetBtn.addEventListener('click', resetAll);
+            shareBtn.addEventListener('click', shareViaWhatsApp);
+            savePendingBtn.addEventListener('click', saveCurrentAsPending);
+            
+            // Add item when Enter key is pressed in price input
+            itemPriceInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    if (editingItemId !== null) {
+                        updateItem();
+                    } else {
+                        addItem();
+                    }
+                }
+            });
+        }
+
+        // Switch between 'barang' and 'gram' modes
+        function switchMode(mode) {
+            currentMode = mode;
+            localStorage.setItem('currentMode', mode);
+
+            // Update tab active state
+            tabBarang.classList.remove('active');
+            tabGram.classList.remove('active');
+            document.getElementById(`tab${mode.charAt(0).toUpperCase() + mode.slice(1)}`).classList.add('active');
+
+            // Update UI based on mode
+            if (currentMode === 'barang') {
+                inputSectionTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Tambah Barang';
+                quantityLabel.textContent = 'Jumlah (Quantity)';
+                itemQuantityInput.min = "1";
+                itemQuantityInput.step = "1";
+                priceLabel.textContent = 'Harga Satuan (Rp)';
+                tableQuantityHeader.textContent = 'Jumlah';
+                tablePriceHeader.textContent = 'Harga Satuan';
+                resultSectionTitle.innerHTML = '<i class="fas fa-list"></i> Daftar Barang';
+                summaryTotalItemsLabel.textContent = 'Total Barang:';
+                try {
+                    items = JSON.parse(localStorage.getItem('items_barang')) || [];
+                } catch (e) {
+                    console.error("Error parsing items_barang on switchMode:", e);
+                    items = [];
+                }
+            } else { // 'gram' mode
+                inputSectionTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Tambah Emas';
+                quantityLabel.textContent = 'Gram (misal: 5.202)';
+                itemQuantityInput.min = "0.001";
+                itemQuantityInput.step = "0.001"; // Allow 3 decimal places
+                priceLabel.textContent = 'Harga per Gram (Rp)';
+                tableQuantityHeader.textContent = 'Gram';
+                tablePriceHeader.textContent = 'Harga per Gram';
+                resultSectionTitle.innerHTML = '<i class="fas fa-list"></i> Daftar Emas';
+                summaryTotalItemsLabel.textContent = 'Total Gram:';
+                try {
+                    items = JSON.parse(localStorage.getItem('items_gram')) || []; // Use 'items' for current mode's data
+                } catch (e) {
+                    console.error("Error parsing items_gram on switchMode:", e);
+                    items = [];
+                }
+            }
+            
+            // Clear current form and reset edit mode
+            cancelEdit(); 
+            // Render items for the new mode
+            renderItems();
+            updateSummary();
+            renderPendingTransactions(); // Also update pending transactions list
+        }
+        
+        // Add item to the list
+        function addItem() {
+            const name = itemNameInput.value.trim();
+            const quantity = parseFloat(itemQuantityInput.value); // Will be gram if in gram mode
+            const price = parseFloat(itemPriceInput.value);
+            
+            // Validasi input
+            if (!name) {
+                alert('Nama item harus diisi!');
+                itemNameInput.focus();
+                return;
+            }
+            
+            if (isNaN(quantity) || quantity <= 0) {
+                alert(`${currentMode === 'barang' ? 'Jumlah' : 'Gram'} harus angka lebih besar dari 0!`);
+                itemQuantityInput.focus();
+                return;
+            }
+            
+            if (isNaN(price) || price < 0) {
+                alert(`${currentMode === 'barang' ? 'Harga satuan' : 'Harga per gram'} harus angka lebih besar atau sama dengan 0!`);
+                itemPriceInput.focus();
+                return;
+            }
+            
+            // Calculate total
+            const total = quantity * price;
+            
+            // Add item to array
+            items.push({
+                id: Date.now(),
+                name,
+                quantity, // This is quantity for barang, gram for gram
+                price,
+                total
+            });
+            
+            // Save to localStorage based on current mode
+            saveToLocalStorage();
+            
+            // Update UI
+            renderItems();
+            updateSummary();
+            
+            // Clear input fields
+            itemNameInput.value = '';
+            itemQuantityInput.value = currentMode === 'barang' ? '1' : '0.001'; // Reset quantity/gram based on mode
+            itemPriceInput.value = '';
+            itemNameInput.focus();
+        }
+        
+        // Edit a specific item
+        function editItem(id) {
+            // Find the item
+            const item = items.find(item => item.id === id);
+            if (!item) return;
+            
+            // Populate the form
+            itemNameInput.value = item.name;
+            itemQuantityInput.value = item.quantity;
+            itemPriceInput.value = item.price;
+            
+            // Set editing mode
+            editingItemId = id;
+            inputSection.classList.add('edit-mode');
+            editModeContainer.style.display = 'block';
+            addItemBtn.style.display = 'none';
+            
+            // Focus on name input
+            itemNameInput.focus();
+        }
+        
+        // Update an existing item
+        function updateItem() {
+            if (editingItemId === null) return;
+            
+            const name = itemNameInput.value.trim();
+            const quantity = parseFloat(itemQuantityInput.value);
+            const price = parseFloat(itemPriceInput.value);
+            
+            // Validasi input
+            if (!name) {
+                alert('Nama item harus diisi!');
+                itemNameInput.focus();
+                return;
+            }
+            
+            if (isNaN(quantity) || quantity <= 0) {
+                alert(`${currentMode === 'barang' ? 'Jumlah' : 'Gram'} harus angka lebih besar dari 0!`);
+                itemQuantityInput.focus();
+                return;
+            }
+            
+            if (isNaN(price) || price < 0) {
+                alert(`${currentMode === 'barang' ? 'Harga satuan' : 'Harga per gram'} harus angka lebih besar atau sama dengan 0!`);
+                itemPriceInput.focus();
+                return;
+            }
+            
+            // Find the item index
+            const index = items.findIndex(item => item.id === editingItemId);
+            if (index === -1) return;
+            
+            // Update the item
+            items[index] = {
+                id: editingItemId,
+                name,
+                quantity,
+                price,
+                total: quantity * price
+            };
+            
+            // Save to localStorage
+            saveToLocalStorage();
+            
+            // Update UI
+            renderItems();
+            updateSummary();
+            
+            // Exit edit mode
+            cancelEdit();
+        }
+        
+        // Cancel edit mode
+        function cancelEdit() {
+            editingItemId = null;
+            inputSection.classList.remove('edit-mode');
+            editModeContainer.style.display = 'none';
+            addItemBtn.style.display = 'flex';
+            
+            // Clear input fields
+            itemNameInput.value = '';
+            itemQuantityInput.value = currentMode === 'barang' ? '1' : '0.001'; 
+            itemPriceInput.value = '';
+            itemNameInput.focus();
+        }
+        
+        // Delete a specific item
+        function deleteItem(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus item ini?')) {
+                items = items.filter(item => item.id !== id);
+                saveToLocalStorage();
+                renderItems();
+                updateSummary();
+                
+                // If we're editing this item, cancel edit mode
+                if (editingItemId === id) {
+                    cancelEdit();
+                }
+            }
+        }
+        
+        // Reset all items in the current list
+        function resetAll() {
+            if (confirm(`Apakah Anda yakin ingin menghapus semua ${currentMode === 'barang' ? 'barang' : 'emas'} dalam daftar saat ini?`)) {
+                items = [];
+                saveToLocalStorage();
+                renderItems();
+                updateSummary();
+                
+                // Exit edit mode if active
+                if (editingItemId !== null) {
+                    cancelEdit();
+                }
+            }
+        }
+        
+        // Render items to the table
+        function renderItems() {
+            if (items.length === 0) {
+                emptyState.style.display = 'block';
+                itemsTableBody.innerHTML = '';
+                // Update empty state message based on mode
+                emptyState.querySelector('h3').textContent = `Belum ada ${currentMode === 'barang' ? 'item' : 'emas'}`;
+                emptyState.querySelector('p').textContent = `Tambahkan ${currentMode === 'barang' ? 'item' : 'emas'} menggunakan form di samping`;
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            itemsTableBody.innerHTML = items.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${formatQuantity(item.quantity)}</td>
+                    <td>Rp ${formatNumber(item.price)}</td>
+                    <td>Rp ${formatNumber(item.total)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <div class="action-button edit-button" onclick="editItem(${item.id})">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="action-button delete-button" onclick="deleteItem(${item.id})">
+                                <i class="fas fa-trash-alt"></i>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Update summary information
+        function updateSummary() {
+            const totalItemsCount = items.length; // Count of items (rows)
+            const totalQuantityOrGram = items.reduce((sum, item) => sum + item.quantity, 0); // Sum of quantity or gram
+            const totalPrice = items.reduce((sum, item) => sum + item.total, 0);
+            
+            // For barang mode, show count. For gram mode, show total grams.
+            if (currentMode === 'barang') {
+                totalItemsEl.textContent = totalItemsCount;
+            } else { // gram mode
+                totalItemsEl.textContent = `${totalQuantityOrGram.toFixed(3)} gr`; // Show grams with 3 decimal places
+            }
+            totalPriceEl.textContent = `Rp ${formatNumber(totalPrice)}`;
+        }
+        
+        // Format numbers with thousand separators
+        function formatNumber(num) {
+            return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, "."); 
+        }
+
+        // Format quantity/gram based on mode
+        function formatQuantity(num) {
+            return currentMode === 'barang' ? num.toFixed(0) : num.toFixed(3); // 3 decimal places for gram
+        }
+        
+        // Save items to localStorage based on current mode
+        function saveToLocalStorage() {
+            if (currentMode === 'barang') {
+                localStorage.setItem('items_barang', JSON.stringify(items));
+            } else {
+                localStorage.setItem('items_gram', JSON.stringify(items));
+            }
+        }
+
+        // Save pending transactions to localStorage
+        function savePendingTransactionsToLocalStorage() {
+            localStorage.setItem('pendingTransactions', JSON.stringify(pendingTransactions));
+        }
+
+        // --- New Features: Pending Transactions ---
+
+        // Save current items list as a pending transaction
+        function saveCurrentAsPending() {
+            if (items.length === 0) {
+                alert(`Tidak ada ${currentMode === 'barang' ? 'barang' : 'emas'} di daftar saat ini untuk disimpan sebagai transaksi pending!`);
+                return;
+            }
+
+            const transactionName = prompt('Masukkan nama untuk transaksi pending ini (misal: "Belanja Mingguan", "Pesanan John"):');
+            if (!transactionName || transactionName.trim() === '') {
+                alert('Nama transaksi tidak boleh kosong.');
+                return;
+            }
+
+            const totalAmount = items.reduce((sum, item) => sum + item.total, 0);
+            const totalQuantityOrGram = items.reduce((sum, item) => sum + item.quantity, 0);
+
+            pendingTransactions.push({
+                id: Date.now(),
+                type: currentMode, // Store the type of transaction (barang or gram)
+                name: transactionName.trim(),
+                date: new Date().toLocaleString('id-ID'),
+                items: [...items], // Create a deep copy of current items
+                totalAmount: totalAmount,
+                totalQuantityOrGram: totalQuantityOrGram
+            });
+
+            savePendingTransactionsToLocalStorage();
+            renderPendingTransactions();
+            alert('Daftar item berhasil disimpan sebagai transaksi pending!');
+            
+            // Optionally clear current list after saving as pending
+            if (confirm(`Apakah Anda ingin mengosongkan daftar ${currentMode === 'barang' ? 'barang' : 'emas'} saat ini setelah menyimpannya sebagai transaksi pending?`)) {
+                items = [];
+                saveToLocalStorage();
+                renderItems();
+                updateSummary();
+            }
+        }
+
+        // Render pending transactions list
+        function renderPendingTransactions() {
+            if (pendingTransactions.length === 0) {
+                emptyPendingState.style.display = 'block';
+                pendingTransactionsList.innerHTML = ''; // Clear previous content
+                pendingTransactionsList.appendChild(emptyPendingState); // Re-add empty state
+                return;
+            }
+
+            emptyPendingState.style.display = 'none';
+            
+            pendingTransactionsList.innerHTML = pendingTransactions.map(transaction => `
+                <div class="transaction-item">
+                    <div class="transaction-name">${transaction.name} (${transaction.date})</div>
+                    <div>
+                        <span>Tipe:</span>
+                        <span>${transaction.type === 'barang' ? 'Barang' : 'Emas'}</span>
+                    </div>
+                    <div>
+                        <span>Jumlah Item:</span>
+                        <span>${transaction.items.length}</span>
+                    </div>
+                    <div>
+                        <span>Total ${transaction.type === 'barang' ? 'Kuantitas' : 'Gram'}:</span>
+                        <span>${transaction.type === 'barang' ? transaction.totalQuantityOrGram.toFixed(0) : transaction.totalQuantityOrGram.toFixed(3) + ' gr'}</span>
+                    </div>
+                    <div>
+                        <span>Total Transaksi:</span>
+                        <span class="transaction-total">Rp ${formatNumber(transaction.totalAmount)}</span>
+                    </div>
+                    <div class="transaction-actions">
+                        <button class="edit" onclick="loadPendingTransaction(${transaction.id})">
+                            <i class="fas fa-folder-open"></i> Muat
+                        </button>
+                        <button class="whatsapp" onclick="sharePendingTransaction(${transaction.id})">
+                            <i class="fab fa-whatsapp"></i> Bagikan
+                        </button>
+                        <button class="delete" onclick="deletePendingTransaction(${transaction.id})">
+                            <i class="fas fa-trash-alt"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load a pending transaction back into the current items list
+        function loadPendingTransaction(id) {
+            const transaction = pendingTransactions.find(t => t.id === id);
+            if (!transaction) return;
+
+            if (items.length > 0) {
+                if (!confirm('Daftar item saat ini akan diganti dengan transaksi pending ini. Lanjutkan?')) {
+                    return;
+                }
+            }
+            
+            // Switch to the correct mode before loading
+            switchMode(transaction.type); 
+            items = [...transaction.items]; // Load the items from the pending transaction
+            saveToLocalStorage(); // Save to appropriate local storage for the mode
+            renderItems();
+            updateSummary();
+            alert(`Transaksi "${transaction.name}" (${transaction.type === 'barang' ? 'Barang' : 'Emas'}) berhasil dimuat!`);
+
+            // Optionally remove from pending after loading
+            if (confirm('Apakah Anda ingin menghapus transaksi ini dari daftar pending setelah dimuat?')) {
+                deletePendingTransaction(id);
+            }
+        }
+
+        // Delete a pending transaction
+        function deletePendingTransaction(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus transaksi pending ini?')) {
+                pendingTransactions = pendingTransactions.filter(t => t.id !== id);
+                savePendingTransactionsToLocalStorage();
+                renderPendingTransactions();
+            }
+        }
+
+        // Share a pending transaction via WhatsApp
+        function sharePendingTransaction(id) {
+            const transaction = pendingTransactions.find(t => t.id === id);
+            if (!transaction) return;
+
+            let message = `📋 *Transaksi Pending: ${transaction.name}* (${transaction.type === 'barang' ? 'Barang' : 'Emas'}) 📋\n`;
+            message += `Tanggal: ${transaction.date}\n\n`;
+            
+            transaction.items.forEach((item, index) => {
+                message += `*${index + 1}. ${item.name}*\n`;
+                message += `    ${transaction.type === 'barang' ? 'Jumlah' : 'Gram'}: ${transaction.type === 'barang' ? item.quantity.toFixed(0) : item.quantity.toFixed(3) + ' gr'}\n`;
+                message += `    ${transaction.type === 'barang' ? 'Harga Satuan' : 'Harga per Gram'}: Rp ${formatNumber(item.price)}\n`;
+                message += `    Total: Rp ${formatNumber(item.total)}\n\n`;
+            });
+            
+            message += `*TOTAL KESELURUHAN: Rp ${formatNumber(transaction.totalAmount)}*`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        // Share current items via WhatsApp (existing function)
+        function shareViaWhatsApp() {
+            if (items.length === 0) {
+                alert('Belum ada item untuk dibagikan!');
+                return;
+            }
+            
+            let message = `📋 *Daftar ${currentMode === 'barang' ? 'Barang' : 'Emas'} Saat Ini* 📋\n\n`;
+            
+            items.forEach((item, index) => {
+                message += `*${index + 1}. ${item.name}*\n`;
+                message += `    ${currentMode === 'barang' ? 'Jumlah' : 'Gram'}: ${currentMode === 'barang' ? item.quantity.toFixed(0) : item.quantity.toFixed(3) + ' gr'}\n`;
+                message += `    ${currentMode === 'barang' ? 'Harga Satuan' : 'Harga per Gram'}: Rp ${formatNumber(item.price)}\n`;
+                message += `    Total: Rp ${formatNumber(item.total)}\n\n`;
+            });
+            
+            const totalPrice = items.reduce((sum, item) => sum + item.total, 0);
+            message += `*TOTAL KESELURUHAN: Rp ${formatNumber(totalPrice)}*`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // Make functions available globally for onclick in HTML
+        window.editItem = editItem;
+        window.deleteItem = deleteItem;
+        window.loadPendingTransaction = loadPendingTransaction;
+        window.deletePendingTransaction = deletePendingTransaction;
+        window.sharePendingTransaction = sharePendingTransaction;
+    </script>
+</body>
+</html>
